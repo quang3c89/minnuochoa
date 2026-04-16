@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SILLAGE — Haute Parfumerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #f5f0e8;
+    --ivory: #faf7f2;
+    --gold: #b8975a;
+    --gold-light: #d4b483;
+    --obsidian: #1a1714;
+    --smoke: #8a8278;
+    --mist: #c8c0b4;
+    --warm-white: #f0ebe0;
+    --bg: #faf7f2;
+    --ease-silk: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-drift: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--obsidian);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* === CUSTOM CURSOR === */
+  #cursor {
+    position: fixed; top: 0; left: 0; z-index: 9999;
+    pointer-events: none; mix-blend-mode: multiply;
+  }
+  #cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s var(--ease-silk), height 0.3s var(--ease-silk), opacity 0.3s;
+  }
+  #cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: width 0.5s var(--ease-drift), height 0.5s var(--ease-drift),
+                border-color 0.3s, opacity 0.3s;
+    opacity: 0.6;
+  }
+  body.hovering #cursor-dot { width: 12px; height: 12px; }
+  body.hovering #cursor-ring { width: 52px; height: 52px; opacity: 0.3; }
+
+  /* === AMBIENT BACKGROUND === */
+  #ambient {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    transition: background 3s var(--ease-silk);
+  }
+  #ambient::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 20%, rgba(184,151,90,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 80%, rgba(184,151,90,0.04) 0%, transparent 60%);
+  }
+
+  /* === NAV === */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 52px;
+    background: linear-gradient(to bottom, rgba(250,247,242,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: var(--obsidian);
+    text-transform: uppercase;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .nav-links a {
+    color: var(--smoke); text-decoration: none;
+    transition: color 0.3s var(--ease-silk);
+    cursor: none;
+  }
+  .nav-links a:hover { color: var(--obsidian); }
+  .nav-right {
+    display: flex; gap: 24px; align-items: center;
+  }
+  .nav-icon {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--smoke); cursor: none;
+    transition: color 0.3s;
+    background: none; border: none;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+  }
+  .nav-icon:hover { color: var(--obsidian); }
+  #admin-toggle {
+    padding: 6px 16px;
+    border: 1px solid var(--mist);
+    border-radius: 20px;
+    font-size: 0.6rem; letter-spacing: 0.15em;
+    transition: all 0.3s;
+  }
+  #admin-toggle.active { border-color: var(--gold); color: var(--gold); }
+
+  /* === HERO === */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 120px 52px 80px;
+    position: relative; z-index: 1;
+  }
+  .hero-eyebrow {
+    font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 1.2s var(--ease-drift) 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 300; line-height: 1.05;
+    color: var(--obsidian);
+    margin-bottom: 24px;
+    opacity: 0; animation: fadeUp 1.4s var(--ease-drift) 0.5s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-sub {
+    font-size: 0.85rem; letter-spacing: 0.1em; color: var(--smoke);
+    max-width: 420px; line-height: 1.9;
+    opacity: 0; animation: fadeUp 1.4s var(--ease-drift) 0.8s forwards;
+  }
+  .hero-scroll {
+    position: absolute; bottom: 40px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp 1s var(--ease-drift) 1.6s forwards;
+  }
+  .hero-scroll span {
+    font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--mist);
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--mist), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* === COLLECTION HEADER === */
+  .section-header {
+    padding: 60px 52px 40px;
+    display: flex; align-items: baseline; gap: 24px;
+    position: relative; z-index: 1;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem; font-weight: 300;
+    color: var(--obsidian);
+  }
+  .section-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--mist), transparent);
+    margin-bottom: 6px;
+  }
+  .section-count {
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--mist); text-transform: uppercase;
+  }
+
+  /* === FILTER BAR === */
+  .filter-bar {
+    padding: 0 52px 40px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .filter-btn {
+    padding: 7px 20px;
+    border: 1px solid var(--mist);
+    border-radius: 20px;
+    background: transparent;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--smoke); cursor: none;
+    transition: all 0.4s var(--ease-silk);
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold); color: var(--obsidian);
+    background: rgba(184,151,90,0.06);
+  }
+
+  /* === PRODUCT GRID === */
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2px;
+    padding: 0 50px 100px;
+    position: relative; z-index: 1;
+  }
+
+  /* === PRODUCT CARD === */
+  .card {
+    position: relative;
+    background: var(--ivory);
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    cursor: none;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s var(--ease-drift), transform 0.8s var(--ease-drift);
+  }
+  .card.visible { opacity: 1; transform: translateY(0); }
+
+  .card-inner {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 32px 24px 28px;
+    transition: transform 0.7s var(--ease-drift);
+  }
+
+  .card:hover .card-inner {
+    transform: scale(1.03) translateY(-4px);
+  }
+
+  .card-bg {
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-silk);
+  }
+  .card:hover .card-bg { opacity: 1; }
+
+  .card-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 30%, rgba(184,151,90,0.08) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-silk);
+  }
+  .card:hover .card-glow { opacity: 1; }
+
+  .bottle-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    width: 100%; position: relative;
+    transition: transform 0.7s var(--ease-drift), filter 0.5s var(--ease-silk);
+  }
+  .card:hover .bottle-wrap {
+    transform: translateY(-8px);
+    filter: drop-shadow(0 24px 40px rgba(0,0,0,0.12));
+  }
+
+  .bottle-svg { width: 80%; max-width: 140px; height: auto; }
+
+  .card-info {
+    width: 100%; padding-top: 20px; text-align: center;
+    transition: transform 0.6s var(--ease-drift);
+  }
+  .card:hover .card-info { transform: translateY(-4px); }
+
+  .card-family {
+    font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 6px;
+  }
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; font-weight: 400; color: var(--obsidian);
+    margin-bottom: 4px; line-height: 1.2;
+  }
+  .card-size {
+    font-size: 0.62rem; letter-spacing: 0.1em; color: var(--mist);
+    margin-bottom: 10px;
+  }
+  .card-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-weight: 300;
+    color: var(--smoke);
+  }
+
+  .card-hover-cta {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 16px; text-align: center;
+    background: linear-gradient(to top, rgba(250,247,242,0.95) 60%, transparent);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.5s var(--ease-silk), transform 0.5s var(--ease-silk);
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .card:hover .card-hover-cta { opacity: 1; transform: translateY(0); }
+
+  /* Admin overlay on card */
+  .card-admin-controls {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; gap: 6px; z-index: 10;
+    opacity: 0; transform: scale(0.85);
+    transition: opacity 0.4s, transform 0.4s var(--ease-drift);
+    pointer-events: none;
+  }
+  body.admin-mode .card-admin-controls {
+    pointer-events: auto;
+  }
+  body.admin-mode .card:hover .card-admin-controls {
+    opacity: 1; transform: scale(1);
+  }
+  .card-admin-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(184,151,90,0.4);
+    background: rgba(250,247,242,0.9);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; font-size: 12px;
+    transition: all 0.3s;
+    color: var(--smoke);
+  }
+  .card-admin-btn:hover { background: var(--gold); color: white; border-color: var(--gold); }
+
+  /* === PRODUCT DETAIL OVERLAY === */
+  #detail-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; align-items: stretch;
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.6s var(--ease-silk);
+  }
+  #detail-overlay.open { pointer-events: auto; opacity: 1; }
+
+  #detail-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(26,23,20,0.3);
+    backdrop-filter: blur(12px);
+    cursor: none;
+  }
+
+  #detail-panel {
+    position: relative; z-index: 1;
+    width: 60%; max-width: 860px;
+    margin: 20px auto;
+    border-radius: 2px;
+    background: var(--ivory);
+    overflow: hidden;
+    display: flex;
+    transform: scale(0.94) translateY(20px);
+    transition: transform 0.8s var(--ease-drift);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.15), 0 1px 0 rgba(184,151,90,0.2);
+    align-self: center;
+  }
+  #detail-overlay.open #detail-panel { transform: scale(1) translateY(0); }
+
+  #detail-visual {
+    width: 44%;
+    background: var(--warm-white);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding: 40px;
+    flex-shrink: 0;
+  }
+  .detail-visual-bg {
+    position: absolute; inset: 0;
+    transition: background 1.5s var(--ease-silk);
+  }
+  #detail-bottle {
+    position: relative; z-index: 1;
+    width: 75%; max-width: 180px;
+    filter: drop-shadow(0 30px 60px rgba(0,0,0,0.15));
+    transition: transform 0.1s ease;
+  }
+
+  #detail-content {
+    flex: 1; padding: 44px 48px 44px 40px;
+    overflow-y: auto; position: relative;
+  }
+  #detail-content::-webkit-scrollbar { width: 3px; }
+  #detail-content::-webkit-scrollbar-track { background: transparent; }
+  #detail-content::-webkit-scrollbar-thumb { background: var(--mist); border-radius: 2px; }
+
+  .detail-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--mist); background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; color: var(--smoke); font-size: 16px;
+    transition: all 0.3s;
+  }
+  .detail-close:hover { border-color: var(--obsidian); color: var(--obsidian); }
+
+  .detail-eyebrow {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.6s var(--ease-drift) 0.1s, transform 0.6s var(--ease-drift) 0.1s;
+  }
+  .detail-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 300; line-height: 1.1;
+    color: var(--obsidian); margin-bottom: 6px;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.6s var(--ease-drift) 0.2s, transform 0.6s var(--ease-drift) 0.2s;
+  }
+  .detail-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 1rem;
+    color: var(--smoke); margin-bottom: 28px;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.6s var(--ease-drift) 0.3s, transform 0.6s var(--ease-drift) 0.3s;
+  }
+
+  .detail-divider {
+    height: 1px; background: linear-gradient(to right, var(--mist), transparent);
+    margin-bottom: 24px;
+    opacity: 0; transition: opacity 0.6s var(--ease-drift) 0.35s;
+  }
+
+  .detail-notes-title {
+    font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--mist); margin-bottom: 16px;
+    opacity: 0; transition: opacity 0.6s var(--ease-drift) 0.4s;
+  }
+
+  .note-layers {
+    display: flex; flex-direction: column; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .note-layer {
+    display: flex; align-items: flex-start; gap: 14px;
+    opacity: 0; transform: translateX(-10px);
+  }
+  .note-label {
+    font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); min-width: 44px; padding-top: 2px;
+  }
+  .note-dots {
+    display: flex; gap: 5px; padding-top: 5px;
+  }
+  .note-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold); opacity: 0.3;
+  }
+  .note-dot.active { opacity: 1; }
+  .note-desc {
+    font-size: 0.82rem; color: var(--smoke); line-height: 1.7; flex: 1;
+  }
+
+  .detail-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem; line-height: 1.9; color: var(--smoke);
+    margin-bottom: 28px; font-weight: 300;
+    opacity: 0; transform: translateY(8px);
+  }
+
+  .detail-options {
+    display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap;
+    opacity: 0; transform: translateY(8px);
+  }
+  .size-opt {
+    padding: 8px 18px;
+    border: 1px solid var(--mist); border-radius: 20px;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    color: var(--smoke); cursor: none;
+    transition: all 0.3s;
+    background: transparent;
+  }
+  .size-opt:hover, .size-opt.active {
+    border-color: var(--gold); color: var(--obsidian);
+  }
+
+  .detail-footer {
+    display: flex; align-items: center; gap: 16px;
+    opacity: 0; transform: translateY(8px);
+  }
+  .detail-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; font-weight: 300; color: var(--obsidian);
+  }
+  .detail-currency {
+    font-size: 0.8rem; vertical-align: super; margin-right: 2px; color: var(--smoke);
+  }
+  .btn-reserve {
+    flex: 1; padding: 14px 24px;
+    background: var(--obsidian); color: var(--cream);
+    border: none; border-radius: 1px;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    cursor: none; transition: all 0.4s var(--ease-silk);
+  }
+  .btn-reserve:hover { background: var(--gold); }
+  .btn-wishlist {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--mist); background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; transition: all 0.3s; font-size: 14px; color: var(--smoke);
+  }
+  .btn-wishlist:hover { border-color: var(--gold); color: var(--gold); }
+
+  #detail-overlay.open .detail-eyebrow,
+  #detail-overlay.open .detail-name,
+  #detail-overlay.open .detail-subtitle,
+  #detail-overlay.open .detail-divider,
+  #detail-overlay.open .detail-notes-title,
+  #detail-overlay.open .detail-desc,
+  #detail-overlay.open .detail-options,
+  #detail-overlay.open .detail-footer { opacity: 1; transform: none; }
+
+  /* === ADMIN PANEL === */
+  #admin-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 300;
+    width: 420px;
+    background: var(--ivory);
+    border-left: 1px solid rgba(184,151,90,0.2);
+    transform: translateX(100%);
+    transition: transform 0.7s var(--ease-drift);
+    overflow-y: auto;
+    box-shadow: -20px 0 60px rgba(0,0,0,0.08);
+  }
+  #admin-panel.open { transform: translateX(0); }
+
+  .admin-panel-header {
+    padding: 80px 36px 32px;
+    border-bottom: 1px solid rgba(184,151,90,0.15);
+  }
+  .admin-panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; font-weight: 300; color: var(--obsidian);
+    margin-bottom: 4px;
+  }
+  .admin-panel-sub {
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--mist);
+  }
+
+  .admin-form { padding: 32px 36px; }
+  .form-group { margin-bottom: 24px; }
+  .form-label {
+    display: block;
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--smoke); margin-bottom: 8px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 12px 0;
+    border: none; border-bottom: 1px solid var(--mist);
+    background: transparent;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+    font-size: 0.9rem; color: var(--obsidian);
+    outline: none; cursor: none;
+    transition: border-color 0.3s;
+    appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+  }
+  .form-textarea { resize: none; height: 80px; }
+  .form-select { background-image: none; }
+
+  .btn-add-product {
+    width: 100%; padding: 16px;
+    background: var(--obsidian); color: var(--cream);
+    border: none;
+    font-family: 'Jost', sans-serif; font-weight: 300;
+    font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+    cursor: none; transition: all 0.4s;
+    margin-top: 8px;
+  }
+  .btn-add-product:hover { background: var(--gold); }
+
+  .admin-divider {
+    height: 1px; background: rgba(184,151,90,0.15);
+    margin: 0 36px 24px;
+  }
+  .admin-product-list { padding: 0 36px 40px; }
+  .admin-product-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 0; border-bottom: 1px solid rgba(184,151,90,0.1);
+  }
+  .admin-product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; flex: 1; color: var(--obsidian);
+  }
+  .admin-product-del {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--mist); background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; color: var(--mist); font-size: 12px;
+    transition: all 0.3s;
+  }
+  .admin-product-del:hover { border-color: #c0392b; color: #c0392b; }
+
+  /* === TOAST === */
+  #toast {
+    position: fixed; bottom: 40px; left: 50%; z-index: 500;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0; pointer-events: none;
+    padding: 12px 28px;
+    background: var(--obsidian); color: var(--cream);
+    font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+    transition: all 0.5s var(--ease-drift);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* === FOOTER === */
+  footer {
+    padding: 60px 52px;
+    border-top: 1px solid rgba(184,151,90,0.15);
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; letter-spacing: 0.2em; color: var(--mist);
+  }
+  .footer-note {
+    font-size: 0.6rem; letter-spacing: 0.1em; color: var(--mist); text-align: right;
+  }
+
+  /* === KEYFRAMES === */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 0.8; transform: scaleY(1.2); }
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    #grid { padding: 0 16px 60px; grid-template-columns: repeat(2, 1fr); }
+    .section-header, .filter-bar { padding-left: 24px; padding-right: 24px; }
+    #detail-panel { width: 95%; flex-direction: column; }
+    #detail-visual { width: 100%; height: 260px; }
+    #admin-panel { width: 100%; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .footer-note { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor">
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+</div>
+
+<!-- Ambient -->
+<div id="ambient"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">S<span>·</span>ILLAGE</div>
+  <ul class="nav-links">
+    <li><a href="#">Collection</a></li>
+    <li><a href="#">Atelier</a></li>
+    <li><a href="#">Hành trình</a></li>
+    <li><a href="#">Liên hệ</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-icon btn-wishlist-nav">Yêu thích</button>
+    <button class="nav-icon" id="admin-toggle">Admin</button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <p class="hero-eyebrow">Haute Parfumerie · Hà Nội</p>
+  <h1 class="hero-title">Nghệ thuật<br>của <em>mùi hương</em></h1>
+  <p class="hero-sub">Mỗi chai là một thế giới riêng. Một câu chuyện được kể bằng ngôn ngữ của không khí, thời gian và cảm xúc.</p>
+  <div class="hero-scroll">
+    <span>Khám phá</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Collection -->
+<div class="section-header">
+  <h2 class="section-title">Bộ sưu tập</h2>
+  <div class="section-line"></div>
+  <span class="section-count" id="count-label">12 tác phẩm</span>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">Tất cả</button>
+  <button class="filter-btn" data-filter="floral">Hoa</button>
+  <button class="filter-btn" data-filter="woody">Gỗ</button>
+  <button class="filter-btn" data-filter="fresh">Tươi mát</button>
+  <button class="filter-btn" data-filter="oriental">Phương Đông</button>
+</div>
+
+<div id="grid"></div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">SILLAGE</div>
+  <div class="footer-note">
+    © 2025 Sillage Haute Parfumerie<br>
+    Thiết kế & thực hiện tại Việt Nam
+  </div>
+</footer>
+
+<!-- Detail Overlay -->
+<div id="detail-overlay">
+  <div id="detail-backdrop"></div>
+  <div id="detail-panel">
+    <div id="detail-visual">
+      <div class="detail-visual-bg" id="detail-bg"></div>
+      <svg id="detail-bottle" viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div id="detail-content">
+      <button class="detail-close" id="detail-close">✕</button>
+      <p class="detail-eyebrow" id="d-family"></p>
+      <h2 class="detail-name" id="d-name"></h2>
+      <p class="detail-subtitle" id="d-subtitle"></p>
+      <div class="detail-divider"></div>
+      <p class="detail-notes-title">Tầng mùi hương</p>
+      <div class="note-layers" id="d-notes"></div>
+      <p class="detail-desc" id="d-desc"></p>
+      <div class="detail-options" id="d-sizes"></div>
+      <div class="detail-footer">
+        <div class="detail-price" id="d-price"></div>
+        <button class="btn-reserve">Đặt hàng</button>
+        <button class="btn-wishlist">♡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-panel">
+  <div class="admin-panel-header">
+    <h3 class="admin-panel-title">Quản lý bộ sưu tập</h3>
+    <p class="admin-panel-sub">Thêm & chỉnh sửa sản phẩm</p>
+  </div>
+  <div class="admin-form">
+    <div class="form-group">
+      <label class="form-label">Tên tác phẩm</label>
+      <input type="text" class="form-input" id="f-name" placeholder="Ví dụ: Aube Dorée">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phụ đề</label>
+      <input type="text" class="form-input" id="f-subtitle" placeholder="Ví dụ: Eau de Parfum">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Họ mùi</label>
+      <select class="form-select" id="f-family">
+        <option value="floral">Hoa</option>
+        <option value="woody">Gỗ</option>
+        <option value="fresh">Tươi mát</option>
+        <option value="oriental">Phương Đông</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Mô tả</label>
+      <textarea class="form-textarea" id="f-desc" placeholder="Cảm nhận về mùi hương..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Giá (VNĐ)</label>
+      <input type="number" class="form-input" id="f-price" placeholder="2800000">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Màu sắc chai</label>
+      <select class="form-select" id="f-color">
+        <option value="amber">Hổ phách</option>
+        <option value="crystal">Trong suốt</option>
+        <option value="noir">Đen</option>
+        <option value="rose">Hồng ngọc</option>
+        <option value="sage">Xanh lá</option>
+        <option value="cobalt">Xanh lam</option>
+      </select>
+    </div>
+    <button class="btn-add-product" id="btn-add">Thêm vào bộ sưu tập</button>
+  </div>
+  <div class="admin-divider"></div>
+  <div class="admin-product-list" id="admin-list"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ========================
+// DATA
+// ========================
+const BOTTLE_COLORS = {
+  amber: { fill: '#c9875a', cap: '#8a5c38', bg: 'radial-gradient(ellipse at 30% 20%, rgba(201,135,90,0.15) 0%, rgba(201,135,90,0.04) 60%, transparent 80%)' },
+  crystal: { fill: '#dce8ef', cap: '#9ab0bc', bg: 'radial-gradient(ellipse at 30% 20%, rgba(200,230,245,0.15) 0%, rgba(200,230,245,0.04) 60%, transparent 80%)' },
+  noir: { fill: '#2a2521', cap: '#1a1714', bg: 'radial-gradient(ellipse at 30% 20%, rgba(90,80,70,0.15) 0%, rgba(90,80,70,0.04) 60%, transparent 80%)' },
+  rose: { fill: '#c97a8a', cap: '#8f4f5e', bg: 'radial-gradient(ellipse at 30% 20%, rgba(201,122,138,0.15) 0%, rgba(201,122,138,0.04) 60%, transparent 80%)' },
+  sage: { fill: '#7a9e7e', cap: '#4f6e52', bg: 'radial-gradient(ellipse at 30% 20%, rgba(122,158,126,0.15) 0%, rgba(122,158,126,0.04) 60%, transparent 80%)' },
+  cobalt: { fill: '#4a6fa5', cap: '#2d4a78', bg: 'radial-gradient(ellipse at 30% 20%, rgba(74,111,165,0.15) 0%, rgba(74,111,165,0.04) 60%, transparent 80%)' },
+};
+
+const FAMILY_LABELS = {
+  floral: 'Hoa', woody: 'Gỗ', fresh: 'Tươi mát', oriental: 'Phương Đông'
+};
+
+const FAMILY_AMBIENT = {
+  floral: 'rgba(210,150,170,0.06)',
+  woody: 'rgba(160,120,80,0.06)',
+  fresh: 'rgba(100,180,200,0.06)',
+  oriental: 'rgba(200,140,80,0.06)',
+};
+
+let products = [
+  { id: 1, name: 'Aube Dorée', subtitle: 'Eau de Parfum', family: 'floral', color: 'rose', price: 3200000, desc: 'Một buổi bình minh vàng trên những cánh đồng hoa hồng Damascus. Mùi hương mở ra nhẹ nhàng như tia sáng đầu tiên — tươi, tinh khiết, rồi dần ấm áp và đằm thắm theo từng khoảnh khắc của ngày.', notes: [{ pos: 'Đầu', desc: 'Hoa hồng, Bergamot', dots: 5 }, { pos: 'Giữa', desc: 'Iris, Nhài trắng', dots: 4 }, { pos: 'Cuối', desc: 'Xạ hương, Amber', dots: 3 }], sizes: ['30ml', '50ml', '100ml'] },
+  { id: 2, name: 'Forêt Noire', subtitle: 'Eau de Parfum Intense', family: 'woody', color: 'noir', price: 4100000, desc: 'Bước vào khu rừng tối sau cơn mưa. Mùi đất ẩm, gỗ tuyết tùng và nhựa cây quyện vào nhau tạo nên một sự bí ẩn không thể cưỡng lại. Dành cho những ai tìm kiếm chiều sâu.', notes: [{ pos: 'Đầu', desc: 'Hương khói, Tiêu đen', dots: 5 }, { pos: 'Giữa', desc: 'Gỗ tuyết tùng, Patchouli', dots: 4 }, { pos: 'Cuối', desc: 'Vetiver, Nhựa thơm', dots: 5 }], sizes: ['50ml', '100ml'] },
+  { id: 3, name: 'Vague Marine', subtitle: 'Eau de Cologne', family: 'fresh', color: 'cobalt', price: 2400000, desc: 'Làn gió biển vào buổi sáng sớm khi mặt trời chưa lên cao. Mùi muối biển, rong tảo tươi và một chút vỏ chanh làm bừng tỉnh mọi giác quan, nhẹ nhàng và tràn đầy sức sống.', notes: [{ pos: 'Đầu', desc: 'Chanh biển, Dưa hấu', dots: 5 }, { pos: 'Giữa', desc: 'Muối biển, Violet', dots: 3 }, { pos: 'Cuối', desc: 'Xạ hương trắng, Gỗ tươi', dots: 2 }], sizes: ['30ml', '50ml', '100ml'] },
+  { id: 4, name: 'Encens Sacré', subtitle: 'Extrait de Parfum', family: 'oriental', color: 'amber', price: 5800000, desc: 'Hương trầm thiêng liêng từ những ngôi đền cổ. Oud quý hiếm từ Trung Đông kết hợp với nhựa thơm và vali hương tạo nên một tầng mùi sâu thẳm, đưa người ta vào trạng thái trầm mặc và bình an.', notes: [{ pos: 'Đầu', desc: 'Hương trầm, Hồng mộc', dots: 5 }, { pos: 'Giữa', desc: 'Oud, Hoa huệ', dots: 5 }, { pos: 'Cuối', desc: 'Nhựa benzoic, Vali hương', dots: 4 }], sizes: ['30ml', '50ml'] },
+  { id: 5, name: 'Jardin Suspendu', subtitle: 'Eau de Parfum', family: 'floral', color: 'sage', price: 2900000, desc: 'Khu vườn treo huyền thoại giờ được tái hiện qua mùi hương. Sự kết hợp giữa hoa xanh, lá mới và những gợt sương sớm tạo nên một vườn ươm của cảm xúc — tươi, xanh, và đầy hy vọng.', notes: [{ pos: 'Đầu', desc: 'Lá ngải, Sả', dots: 4 }, { pos: 'Giữa', desc: 'Hoa tử đinh hương, Hoa cam', dots: 4 }, { pos: 'Cuối', desc: 'Xạ hương xanh, Gỗ bạch đàn', dots: 3 }], sizes: ['30ml', '50ml', '100ml'] },
+  { id: 6, name: 'Nuit de Satin', subtitle: 'Eau de Parfum', family: 'oriental', color: 'crystal', price: 3600000, desc: 'Đêm nhung trong một phòng khách được thắp nến. Vani Madagascar, hoa nhài và những gợi ý tinh tế của gỗ đàn hương tạo nên một mùi hương ấm áp, quyến rũ và không thể quên.', notes: [{ pos: 'Đầu', desc: 'Hoa nhài, Bergamot', dots: 4 }, { pos: 'Giữa', desc: 'Vani, Hồng, Ylang', dots: 5 }, { pos: 'Cuối', desc: 'Gỗ đàn hương, Xạ hương', dots: 4 }], sizes: ['50ml', '100ml'] },
+  { id: 7, name: 'Zeste de Lumière', subtitle: 'Eau Fraîche', family: 'fresh', color: 'crystal', price: 1900000, desc: 'Ánh sáng của buổi chiều tà qua những cành chanh vàng. Tươi sáng, rực rỡ và vô tư lự — mùi hương này là một nụ cười giữa ngày hè.', notes: [{ pos: 'Đầu', desc: 'Chanh, Bưởi, Cam bergamot', dots: 5 }, { pos: 'Giữa', desc: 'Hoa cam, Gừng nhẹ', dots: 3 }, { pos: 'Cuối', desc: 'Xạ hương sạch, Gỗ nhẹ', dots: 2 }], sizes: ['100ml', '200ml'] },
+  { id: 8, name: 'Cèdre & Soie', subtitle: 'Eau de Parfum', family: 'woody', color: 'amber', price: 3400000, desc: 'Gỗ tuyết tùng được mài giũa như lụa — cứng cỏi mà mềm mại, mạnh mẽ mà ấm áp. Dành cho người muốn toát lên vẻ tự tin mà không phô trương.', notes: [{ pos: 'Đầu', desc: 'Tiêu hồng, Bạch đậu khấu', dots: 4 }, { pos: 'Giữa', desc: 'Gỗ tuyết tùng, Gỗ sồi', dots: 5 }, { pos: 'Cuối', desc: 'Lá cây, Xạ hương', dots: 3 }], sizes: ['50ml', '100ml'] },
+];
+
+// ========================
+// BOTTLE SVG GENERATOR
+// ========================
+function makeBottleSVG(colorKey, size = '100 200') {
+  const c = BOTTLE_COLORS[colorKey] || BOTTLE_COLORS.amber;
+  return `<svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="bg${colorKey}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${c.fill}" stop-opacity="0.6"/>
+        <stop offset="100%" stop-color="${c.fill}" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="shine${colorKey}" x1="0%" y1="0%" x2="60%" y2="100%">
+        <stop offset="0%" stop-color="white" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="shadow${colorKey}">
+        <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="${c.fill}" flood-opacity="0.3"/>
+      </filter>
+    </defs>
+    <!-- Cap -->
+    <rect x="36" y="10" width="28" height="18" rx="4" fill="${c.cap}"/>
+    <rect x="39" y="6" width="22" height="6" rx="2" fill="${c.cap}" opacity="0.8"/>
+    <!-- Neck -->
+    <rect x="39" y="28" width="22" height="18" rx="2" fill="url(#bg${colorKey})" opacity="0.9"/>
+    <!-- Body -->
+    <rect x="18" y="46" width="64" height="130" rx="8" fill="url(#bg${colorKey})" filter="url(#shadow${colorKey})"/>
+    <!-- Shine -->
+    <rect x="24" y="52" width="18" height="90" rx="4" fill="url(#shine${colorKey})"/>
+    <!-- Label area -->
+    <rect x="24" y="96" width="52" height="52" rx="2" fill="white" opacity="0.12"/>
+    <!-- Brand line -->
+    <rect x="32" y="110" width="36" height="1" rx="0.5" fill="white" opacity="0.5"/>
+    <rect x="36" y="118" width="28" height="1" rx="0.5" fill="white" opacity="0.3"/>
+    <rect x="32" y="126" width="36" height="1" rx="0.5" fill="white" opacity="0.5"/>
+  </svg>`;
+}
+
+// ========================
+// GRID RENDER
+// ========================
+function formatPrice(n) {
+  return new Intl.NumberFormat('vi-VN').format(n) + '₫';
+}
+
+let currentFilter = 'all';
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  const filtered = currentFilter === 'all' ? products : products.filter(p => p.family === currentFilter);
+  document.getElementById('count-label').textContent = `${filtered.length} tác phẩm`;
+
+  grid.innerHTML = '';
+  filtered.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = p.id;
+
+    const c = BOTTLE_COLORS[p.color] || BOTTLE_COLORS.amber;
+    card.innerHTML = `
+      <div class="card-bg" style="background:${c.bg}"></div>
+      <div class="card-glow"></div>
+      <div class="card-inner">
+        <div class="bottle-wrap">${makeBottleSVG(p.color)}</div>
+        <div class="card-info">
+          <p class="card-family">${FAMILY_LABELS[p.family]}</p>
+          <h3 class="card-name">${p.name}</h3>
+          <p class="card-size">${p.subtitle}</p>
+          <p class="card-price">${formatPrice(p.price)}</p>
+        </div>
+      </div>
+      <div class="card-hover-cta">Khám phá →</div>
+      <div class="card-admin-controls">
+        <button class="card-admin-btn edit-btn" title="Chỉnh sửa">✎</button>
+        <button class="card-admin-btn del-btn" title="Xóa">✕</button>
+      </div>
+    `;
+
+    card.addEventListener('click', () => openDetail(p.id));
+    card.querySelector('.del-btn').addEventListener('click', e => { e.stopPropagation(); deleteProduct(p.id); });
+    card.querySelector('.edit-btn').addEventListener('click', e => { e.stopPropagation(); editProduct(p.id); });
+
+    grid.appendChild(card);
+
+    // Stagger entrance
+    setTimeout(() => { card.classList.add('visible'); }, 80 + i * 60);
+  });
+}
+
+// ========================
+// INTERSECTION OBSERVER (re-trigger on scroll)
+// ========================
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+// ========================
+// DETAIL
+// ========================
+let mouseX = 0, mouseY = 0;
+let detailOpen = false;
+
+function openDetail(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+
+  const overlay = document.getElementById('detail-overlay');
+  const c = BOTTLE_COLORS[p.color] || BOTTLE_COLORS.amber;
+
+  document.getElementById('d-family').textContent = FAMILY_LABELS[p.family];
+  document.getElementById('d-name').textContent = p.name;
+  document.getElementById('d-subtitle').textContent = p.subtitle;
+  document.getElementById('d-desc').textContent = p.desc;
+  document.getElementById('d-price').innerHTML = `<span class="detail-currency">₫</span>${new Intl.NumberFormat('vi-VN').format(p.price)}`;
+  document.getElementById('detail-bg').style.background = c.bg.replace('0.15', '0.25').replace('0.04', '0.08');
+  document.getElementById('detail-bottle').innerHTML = makeBottleSVG(p.color);
+
+  // Notes
+  const notesEl = document.getElementById('d-notes');
+  notesEl.innerHTML = '';
+  (p.notes || []).forEach((n, ni) => {
+    const layer = document.createElement('div');
+    layer.className = 'note-layer';
+    layer.style.transitionDelay = `${0.5 + ni * 0.12}s`;
+    const dots = Array.from({ length: 5 }, (_, di) =>
+      `<div class="note-dot ${di < n.dots ? 'active' : ''}"></div>`).join('');
+    layer.innerHTML = `
+      <span class="note-label">${n.pos}</span>
+      <div class="note-dots">${dots}</div>
+      <span class="note-desc">${n.desc}</span>
+    `;
+    notesEl.appendChild(layer);
+  });
+
+  // Sizes
+  const sizesEl = document.getElementById('d-sizes');
+  sizesEl.innerHTML = '';
+  (p.sizes || ['50ml', '100ml']).forEach((s, si) => {
+    const btn = document.createElement('button');
+    btn.className = 'size-opt' + (si === 0 ? ' active' : '');
+    btn.textContent = s;
+    btn.addEventListener('click', () => {
+      sizesEl.querySelectorAll('.size-opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+    sizesEl.appendChild(btn);
+  });
+
+  // Set ambient
+  setAmbient(p.family);
+
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  detailOpen = true;
+
+  // Animate note layers
+  setTimeout(() => {
+    document.querySelectorAll('.note-layer').forEach((el, i) => {
+      setTimeout(() => { el.style.opacity = 1; el.style.transform = 'none'; }, i * 120);
+    });
+  }, 400);
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  detailOpen = false;
+  setAmbient('all');
+}
+
+document.getElementById('detail-close').addEventListener('click', closeDetail);
+document.getElementById('detail-backdrop').addEventListener('click', closeDetail);
+
+// Parallax on detail bottle
+document.addEventListener('mousemove', e => {
+  if (detailOpen) {
+    const bottle = document.getElementById('detail-bottle');
+    const panel = document.getElementById('detail-visual');
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) / rect.width;
+    const dy = (e.clientY - cy) / rect.height;
+    bottle.style.transform = `rotateX(${-dy * 6}deg) rotateY(${dx * 8}deg) translateZ(0)`;
+  }
+});
+
+// ========================
+// AMBIENT
+// ========================
+function setAmbient(family) {
+  const amb = document.getElementById('ambient');
+  const color = FAMILY_AMBIENT[family] || 'rgba(184,151,90,0.04)';
+  amb.style.background = `radial-gradient(ellipse 80% 60% at 20% 20%, ${color} 0%, transparent 70%)`;
+}
+
+// ========================
+// FILTER
+// ========================
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderGrid();
+  });
+});
+
+// ========================
+// ADMIN
+// ========================
+let adminOpen = false;
+const adminToggle = document.getElementById('admin-toggle');
+const adminPanel = document.getElementById('admin-panel');
+
+adminToggle.addEventListener('click', () => {
+  adminOpen = !adminOpen;
+  adminPanel.classList.toggle('open', adminOpen);
+  adminToggle.classList.toggle('active', adminOpen);
+  document.body.classList.toggle('admin-mode', adminOpen);
+  renderAdminList();
+});
+
+function renderAdminList() {
+  const list = document.getElementById('admin-list');
+  list.innerHTML = products.map(p => `
+    <div class="admin-product-item">
+      <span class="admin-product-name">${p.name}</span>
+      <button class="admin-product-del" data-id="${p.id}">✕</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('.admin-product-del').forEach(btn => {
+    btn.addEventListener('click', () => deleteProduct(parseInt(btn.dataset.id)));
+  });
+}
+
+document.getElementById('btn-add').addEventListener('click', () => {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { showToast('Vui lòng nhập tên tác phẩm'); return; }
+  const p = {
+    id: Date.now(),
+    name,
+    subtitle: document.getElementById('f-subtitle').value || 'Eau de Parfum',
+    family: document.getElementById('f-family').value,
+    color: document.getElementById('f-color').value,
+    price: parseInt(document.getElementById('f-price').value) || 2500000,
+    desc: document.getElementById('f-desc').value || 'Một mùi hương tinh tế và đặc biệt.',
+    notes: [
+      { pos: 'Đầu', desc: 'Bergamot, Chanh', dots: 4 },
+      { pos: 'Giữa', desc: 'Hoa hồng, Iris', dots: 4 },
+      { pos: 'Cuối', desc: 'Xạ hương, Gỗ', dots: 3 }
+    ],
+    sizes: ['50ml', '100ml'],
+  };
+  products.unshift(p);
+  renderGrid();
+  renderAdminList();
+  ['f-name','f-subtitle','f-desc','f-price'].forEach(id => document.getElementById(id).value = '');
+  showToast(`"${name}" đã được thêm vào bộ sưu tập`);
+});
+
+function deleteProduct(id) {
+  const p = products.find(x => x.id === id);
+  products = products.filter(x => x.id !== id);
+  renderGrid();
+  renderAdminList();
+  if (p) showToast(`"${p.name}" đã được xóa`);
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  if (!adminOpen) {
+    adminOpen = true;
+    adminPanel.classList.add('open');
+    adminToggle.classList.add('active');
+    document.body.classList.add('admin-mode');
+  }
+  document.getElementById('f-name').value = p.name;
+  document.getElementById('f-subtitle').value = p.subtitle;
+  document.getElementById('f-family').value = p.family;
+  document.getElementById('f-color').value = p.color;
+  document.getElementById('f-price').value = p.price;
+  document.getElementById('f-desc').value = p.desc;
+  renderAdminList();
+  showToast('Đang chỉnh sửa — nhấn "Thêm" để lưu bản mới');
+}
+
+// ========================
+// TOAST
+// ========================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ========================
+// CURSOR
+// ========================
+let cx = 0, cy = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
+
+(function animateCursor() {
+  rx += (cx - rx) * 0.12;
+  ry += (cy - ry) * 0.12;
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  dot.style.left = cx + 'px'; dot.style.top = cy + 'px';
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+})();
+
+const hoverEls = 'a, button, .card, .filter-btn, .size-opt';
+document.addEventListener('mouseover', e => {
+  if (e.target.closest(hoverEls)) document.body.classList.add('hovering');
+});
+document.addEventListener('mouseout', e => {
+  if (e.target.closest(hoverEls)) document.body.classList.remove('hovering');
+});
+
+// ========================
+// INIT
+// ========================
+renderGrid();
+</script>
+</body>
+</html>
